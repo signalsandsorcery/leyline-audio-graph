@@ -261,13 +261,21 @@ fn sixty_four_track_cantrips_biquad_delay_pdc_zero_alloc_saturation() {
     }
     IN_AUDIO.with(|f| f.set(false));
 
-    assert_eq!(AUDIO_ALLOCS.load(Ordering::Relaxed), 0, "audio thread allocated!");
+    assert_eq!(
+        AUDIO_ALLOCS.load(Ordering::Relaxed),
+        0,
+        "audio thread allocated!"
+    );
     assert_eq!(
         AUDIO_REALLOCS.load(Ordering::Relaxed),
         0,
         "audio thread reallocated!"
     );
-    assert_eq!(AUDIO_FREES.load(Ordering::Relaxed), 0, "audio thread freed!");
+    assert_eq!(
+        AUDIO_FREES.load(Ordering::Relaxed),
+        0,
+        "audio thread freed!"
+    );
 
     // With PDC = 19 and impulse at frame 10, frames 0..29 must be exact silence, and frame 29 nonzero!
     assert!(
