@@ -1,6 +1,8 @@
 name: ci
+# A pull request runs once: pushes run on main only.
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -11,6 +13,8 @@ env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: never
 jobs:
+  # Every job first checks out the sibling repositories at the commits pinned in .github/siblings.txt.
+  # A path dependency with no pin fails there.
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -18,7 +22,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: cargo fmt --all -- --check
+      - run: bash .github/siblings.sh checkout
+        shell: bash
+      # Only this repository's crates: `cargo fmt --all` would also format the siblings.
+      - name: cargo fmt --check, this workspace's crates
+        run: cargo fmt --check $(cargo metadata --no-deps --format-version 1 --locked | jq -r '.packages[].name | "-p " + .')
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
       - run: cd "$RUNNER_TEMP" && cargo install --locked cargo-deny@0.22.2
@@ -35,6 +43,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: bash .github/siblings.sh checkout
+        shell: bash
       - run: cargo test --workspace --locked --no-fail-fast
       - run: cargo test --workspace --locked --no-fail-fast --release
   build:
@@ -48,6 +58,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: bash .github/siblings.sh checkout
+        shell: bash
       - run: rustup target add ${{ matrix.target }}
       - run: cargo build --workspace --lib --locked --target ${{ matrix.target }}
   loom:
@@ -57,6 +69,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: bash .github/siblings.sh checkout
+        shell: bash
       # Every model runs twice inside: as written, and with a yield after the last spawn.
       - run: RUSTFLAGS="--cfg loom" cargo test -p leyline --lib --release --locked loom
   mutants:
@@ -66,6 +80,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: bash .github/siblings.sh checkout
+        shell: bash
       # Each mutant must make at least one of its loom models fail.
       - run: bash crates/leyline/scripts/mutants.sh
   miri:
@@ -75,5 +91,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: bash .github/siblings.sh checkout
+        shell: bash
       - run: rustup toolchain install nightly --component miri --profile minimal
       - run: cargo +nightly miri test -p leyline --lib --test state --test delay
