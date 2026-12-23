@@ -131,6 +131,23 @@ pub enum PushError {
     DelayFull,
 }
 
+impl core::fmt::Display for PushError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            PushError::OutOfRun => "the event's frame is not inside this run: use a frame below Process::frames",
+            PushError::OutOfOrder => {
+                "the event's frame is before that of the last event pushed on this port: push events in time order"
+            }
+            PushError::Full => "the port's event buffer is full for this run: raise Config::max_events_per_output",
+            PushError::DelayFull => {
+                "a delayed connection from this port has no room left: raise Config::delayed_events_per_connection"
+            }
+        })
+    }
+}
+
+impl core::error::Error for PushError {}
+
 /// Refused pushes, counted on the audio thread and added to the statistics
 /// after each block.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
@@ -671,5 +688,18 @@ mod tests {
         let mut arena: [MaybeUninit<EventIn<u8>>; 0] = [];
         let mut outs = EventOutputs::new(1, &mut arena, &mut [], 4, &mut tally);
         let _ = outs.port(1);
+    }
+
+    #[test]
+    fn a_refused_push_says_what_to_change() {
+        for (refused, next) in [
+            (PushError::OutOfRun, "Process::frames"),
+            (PushError::OutOfOrder, "time order"),
+            (PushError::Full, "max_events_per_output"),
+            (PushError::DelayFull, "delayed_events_per_connection"),
+        ] {
+            let refused: &dyn std::error::Error = &refused;
+            assert!(refused.to_string().contains(next), "{refused}");
+        }
     }
 }
