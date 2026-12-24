@@ -23,6 +23,10 @@ build-essential` on Ubuntu). Then, in your project's folder (`cargo new my-app` 
 cargo add leyline --git https://github.com/signalsandsorcery/leyline-audio-graph
 ```
 
+Releases are on crates.io as [`leyline-audio-graph`](https://crates.io/crates/leyline-audio-graph): `cargo add leyline-audio-graph`. The crate named
+`leyline` there is another project. This page describes the main branch, which can be ahead of the
+published version.
+
 This is a whole `src/main.rs`: a tone through a gain, rendered offline.
 
 ```rust
