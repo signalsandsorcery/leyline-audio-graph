@@ -74,6 +74,13 @@ pub struct ConnectOptions {
     ///
     /// The default is `true`. With `false`, the connection starts and stops
     /// at once, even if its node would fade.
+    ///
+    /// It counts for both ends: a connection that came in without a fade is
+    /// cut without one when it goes. For a start without a fade alone, leave
+    /// this `true` and use
+    /// [`Node::fade_on_insert`](crate::Node::fade_on_insert) for a node, or
+    /// [`Config::fade_first_plan`](crate::Config::fade_first_plan) for the
+    /// first plan.
     pub fade: bool,
     /// Whether the connection takes part in delay compensation. The default
     /// is [`Align::Inherit`].
@@ -94,7 +101,8 @@ impl ConnectOptions {
         }
     }
 
-    /// Sets whether the connection fades.
+    /// Sets whether the connection fades, both in and out: see
+    /// [`fade`](Self::fade).
     #[must_use]
     pub const fn with_fade(mut self, fade: bool) -> Self {
         self.fade = fade;

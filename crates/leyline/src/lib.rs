@@ -118,8 +118,8 @@
 //! - Added audio connections fade in, and removed ones fade out.
 //! - A node may opt out with [`Node::fade_on_insert`], and separately for
 //!   replacements with [`Node::fade_on_replace`]. A single connection may opt
-//!   out with [`ConnectOptions`]. With [`Config::fade_first_plan`] false, the
-//!   first plan starts at full level.
+//!   out with [`ConnectOptions`], and is then cut when it goes, too. With
+//!   [`Config::fade_first_plan`] false, the first plan starts at full level.
 //! - When the fading capacity is full, `publish` refuses with
 //!   [`CompileError::FadeCapacity`].
 //! - When an order is turned round in one description, from `a -> b` to
