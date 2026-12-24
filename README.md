@@ -16,16 +16,16 @@ records that migration and later changes. The compiler from an edit model to a g
 
 ## Start
 
-You need [Rust](https://rustup.rs) 1.99.1 or later. On a new Linux machine, also install a C linker (`sudo apt install
-build-essential` on Ubuntu). Then, in your project's folder (`cargo new my-app` makes one):
+You need [Rust](https://rustup.rs) 1.99.1 or later. On Windows, its installer also offers the C++ build tools that it needs. On a new Linux
+machine, also install a C linker (`sudo apt install build-essential` on Ubuntu). Then, in your project's folder (`cargo new my-app` makes one):
 
 ```sh
-cargo add leyline --git https://github.com/signalsandsorcery/leyline-audio-graph
+cargo add leyline-audio-graph
 ```
 
-Releases are on crates.io as [`leyline-audio-graph`](https://crates.io/crates/leyline-audio-graph): `cargo add leyline-audio-graph`. The crate named
-`leyline` there is another project. This page describes the main branch, which can be ahead of the
-published version.
+In the code [`leyline-audio-graph`](https://crates.io/crates/leyline-audio-graph) is called `leyline`, as below. The crate that is called `leyline` on crates.io is another project. This page describes the
+main branch: "from 0.6.0" marks what version 0.2.0 does not have. To follow the main branch instead:
+`cargo add leyline --git https://github.com/signalsandsorcery/leyline-audio-graph`.
 
 This is a whole `src/main.rs`: a tone through a gain, rendered offline.
 
@@ -159,6 +159,9 @@ You bring the nodes, usually one enum; Leyline brings the mechanism. It ships no
   change started.
 - **Device stop.** After you stop the device, control takes everything back without waiting, even if the device calls
   once more.
+- **From 0.6.0:** `would_cut` says before a publish which connections it would cut without a fade; groups of nodes can
+  rest while a gate node says so; a connection can stay outside delay compensation; and the audio thread can set
+  parameters itself, for its next call.
 - **Offline** rendering runs the same plan and node code, and gives the same output, bit for bit.
 
 The audio thread never allocates, frees, locks or makes a system call. Event delay rings are allocated and freed on the
@@ -172,9 +175,9 @@ control.retract(Retract::node(seq, Time::Heard(100_000)))?; // the user edited w
 control.seek(Time::Heard(192_000))?; // take everything back, reset every event input
 ```
 
-## Notes between authors: `leyline-notes`
+## Notes between authors: `leyline-notes` (from 0.6.0)
 
-A second, small crate in this repository, `crates/leyline-notes`, defines a standard note event, so that nodes from
+A second, small crate, `cargo add leyline-notes`, defines a standard note event, so that nodes from
 different authors interoperate. Use `NoteEvent` as your `Node::Event`, or wrap it in your own enum beside region,
 transport and other application events.
 
