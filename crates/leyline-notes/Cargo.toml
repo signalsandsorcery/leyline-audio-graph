@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "A standard note event for leyline graphs, so nodes from different authors interoperate."
+readme = "../../README.md"
 categories = ["multimedia::audio", "no-std"]
 publish.workspace = true
 
