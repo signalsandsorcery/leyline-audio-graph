@@ -9,4 +9,4 @@
 # `cargo update -p <crate>` if the sibling's own dependencies changed.
 
 # The tests use its filters and gains as real nodes.
-cantrips-audio-dsp b4b5e98bc41044447233e4d68f578be7ad588cbd
+cantrips-audio-dsp 830f9dba2d35b37227d879f772989b005041cdf9

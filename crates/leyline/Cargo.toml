@@ -11,6 +11,10 @@ keywords = ["audio", "realtime", "graph", "lock-free"]
 publish.workspace = true
 readme = "../../README.md"
 
+[lib]
+name = "leyline"
+path = "src/lib.rs"
+
 [dependencies]
 
 [dev-dependencies]
