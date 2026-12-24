@@ -10,6 +10,11 @@ Both crates of this workspace, `leyline` and `leyline-notes`, share one version.
   afterwards. It happens when an order is turned round in one description, from `a -> b` to `b -> a`. The new text says
   how to do that in two steps, with every fade.
 
+### Changed
+
+- The text of `ConnectOptions::fade` says that it counts for both ends of a connection, and what to use for a start
+  without a fade alone: `Node::fade_on_insert` or `Config::fade_first_plan`.
+
 ## 0.6.0
 
 A host can run code of its own at the frame a plan takes over, inside the call. Nothing changes for a host that does
