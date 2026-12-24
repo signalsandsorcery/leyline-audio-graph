@@ -121,7 +121,11 @@
 //!   out with [`ConnectOptions`]. With [`Config::fade_first_plan`] false, the
 //!   first plan starts at full level.
 //! - When the fading capacity is full, `publish` refuses with
-//!   [`CompileError::FadeCapacity`]. A fade is never cut short.
+//!   [`CompileError::FadeCapacity`].
+//! - When an order is turned round in one description, from `a -> b` to
+//!   `b -> a`, the old connection does not fade: while it did, the two would be
+//!   a cycle. It stops at once and is reported in [`PlanInfo::cut_edges`].
+//!   [`Control::would_cut`] says so before the publish, and how to avoid it.
 //! - [`Config::fade_placement`] chooses whether a fade sits where the
 //!   destination reads, or at the source before the delay.
 //!

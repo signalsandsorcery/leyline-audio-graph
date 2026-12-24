@@ -2,6 +2,14 @@
 
 Both crates of this workspace, `leyline` and `leyline-notes`, share one version.
 
+## Unreleased
+
+### Added
+
+- **`Control::would_cut`** says which connections a publish would cut without a fade: what `PlanInfo::cut_edges` reports
+  afterwards. It happens when an order is turned round in one description, from `a -> b` to `b -> a`. The new text says
+  how to do that in two steps, with every fade.
+
 ## 0.6.0
 
 A host can run code of its own at the frame a plan takes over, inside the call. Nothing changes for a host that does
