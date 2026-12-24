@@ -383,7 +383,9 @@ fn ghost_edges_that_would_close_a_cycle_are_cut_and_reported() {
         .connect(id(1).port(0), id(3).port(0))
         .connect(id(3).port(0), id(2).port(0))
         .connect_output(id(2).port(0), 0);
+    let cut = control.would_cut(&d);
     let info = control.publish(d, When::Asap).expect("compiles");
+    assert_eq!(cut.as_ref(), Ok(&info.cut_edges), "said beforehand");
     assert_eq!(info.cut_connections, 1);
     assert_eq!(info.cut_edges, vec![(id(2).port(0), id(3).port(0))]);
     assert_eq!(
@@ -393,6 +395,51 @@ fn ghost_edges_that_would_close_a_cycle_are_cut_and_reported() {
     let out = render_blocks(&mut audio, 16, 4, 1);
     assert!(out[0].iter().all(|s| s.is_finite()));
     assert_eq!(&out[0][F..], &[0.5; 64 - F][..], "the new route settles");
+}
+
+#[test]
+fn an_order_is_turned_round_without_a_cut_in_two_steps() {
+    // 1 -> 2 -> 3 -> output becomes 1 -> 3 -> 2 -> output.
+    let gains = || {
+        let mut d = Description::new();
+        d.add(id(1), TestNode::dc(0.5, 1))
+            .add(id(2), TestNode::gain(1))
+            .add(id(3), TestNode::gain(1));
+        d
+    };
+    let row = |first: u128, second: u128| {
+        let mut d = gains();
+        d.connect(id(1).port(0), id(first).port(0))
+            .connect(id(first).port(0), id(second).port(0))
+            .connect_output(id(second).port(0), 0);
+        d
+    };
+    let (mut control, mut audio) = engine(config(16));
+    let old = vec![(id(2).port(0), id(3).port(0))];
+    control.publish(row(2, 3), When::Asap).expect("compiles");
+    let mut out = render_blocks(&mut audio, 16, 4, 1).swap_remove(0);
+    control.collect();
+    assert_eq!(control.would_cut(&row(3, 2)), Ok(old.clone()));
+
+    // First the old row goes. While it fades, the new one would still cut it.
+    let info = control.publish(gains(), When::Asap).expect("compiles");
+    assert_eq!(info.cut_edges, vec![], "nothing is cut");
+    assert_eq!(control.would_cut(&row(3, 2)), Ok(old));
+    // Then it has faded, and the new row can come.
+    out.append(&mut render_blocks(&mut audio, 16, F / 16 + 1, 1)[0]);
+    control.collect();
+    assert_eq!(control.would_cut(&row(3, 2)), Ok(vec![]));
+    let info = control.publish(row(3, 2), When::Asap).expect("compiles");
+    assert_eq!(info.cut_edges, vec![]);
+    out.append(&mut render_blocks(&mut audio, 16, 4, 1)[0]);
+
+    // Three fades in a row are as steep as it gets; a cut is a step of 0.5.
+    let step = out[2 * F..]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max);
+    assert!(step < 0.2, "a step of {step}");
+    assert_eq!(out.last(), Some(&0.5), "the new route settles");
 }
 
 // ===== event caps =====

@@ -63,7 +63,7 @@ use crate::compile::{Book, Init, Record, Released, Target};
 use crate::config::Config;
 use crate::desc::{Description, GroupId, InitParam};
 use crate::error::{CompileError, ConfigError, PublishError, SendError, TakeError};
-use crate::ids::{NodeId, ParamIndex, PlanId};
+use crate::ids::{NodeId, ParamIndex, PlanId, PortRef};
 use crate::node::Node;
 use crate::params::{Body, Instance, Msg, Retraction, Sender, Timed, message_channel};
 use crate::plan::{CarriedParam, Handed, NodeTable, NodeTarget, Plan, PlanInfo, When};
@@ -436,13 +436,37 @@ impl<N: Node> Control<N> {
     ///
     /// Returns the [`CompileError`] that `publish` would return.
     pub fn check(&self, desc: &Description<N>) -> Result<(), CompileError> {
+        self.would_cut(desc).map(|_| ())
+    }
+
+    /// The connections [`publish`](Self::publish) would cut if it published
+    /// `desc` now: what [`PlanInfo::cut_edges`] would report, as (output port,
+    /// input port). Nothing is published. It checks all that
+    /// [`check`](Self::check) checks.
+    ///
+    /// A cut connection stops at once, without its fade, and that can be a
+    /// click. It happens when an order is turned round in one description,
+    /// from `a -> b` to `b -> a`: while the old connection fades, the two
+    /// would be a cycle. To change it without a cut, publish the description
+    /// without the new connection first, and the whole of it when this is
+    /// empty. That is [`Config::fade_frames`] after the adoption, once
+    /// [`collect`](Self::collect) has been called.
+    ///
+    /// # Errors
+    ///
+    /// As [`check`](Self::check).
+    pub fn would_cut(
+        &self,
+        desc: &Description<N>,
+    ) -> Result<Vec<(PortRef, PortRef)>, CompileError> {
         // The same order as `publish`: the plan pool first.
         if self.in_flight >= usize::from(self.engine.core.config.plan_depth) {
             return Err(CompileError::PlanPoolExhausted);
         }
         let now = self.engine.core.stats.frame();
-        self.book.prepare(desc, now)?;
-        check_carried(desc)
+        let prepared = self.book.prepare(desc, now)?;
+        check_carried(desc)?;
+        Ok(prepared.into_cut())
     }
 
     /// Compiles `desc` against the latest published plan, creates fresh

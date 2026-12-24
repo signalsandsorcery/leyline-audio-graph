@@ -1104,6 +1104,13 @@ fn sink_endpoint(nodes: &[CNode], to: CTo) -> Endpoint {
     }
 }
 
+impl Prepared {
+    /// The ghost connections that were cut.
+    pub(crate) fn into_cut(self) -> Vec<(PortRef, PortRef)> {
+        self.cut
+    }
+}
+
 /// The ports of a node-to-node edge, for `cut_edges`.
 fn port_pair(nodes: &[CNode], from: CFrom, to: CTo) -> Option<(PortRef, PortRef)> {
     match (from, to) {
