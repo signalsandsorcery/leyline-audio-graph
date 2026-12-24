@@ -2,26 +2,16 @@
 
 Both crates of this workspace, `leyline` and `leyline-notes`, share one version.
 
-## Unreleased
-
-### Added
-
-- **`Control::would_cut`** says which connections a publish would cut without a fade: what `PlanInfo::cut_edges` reports
-  afterwards. It happens when an order is turned round in one description, from `a -> b` to `b -> a`. The new text says
-  how to do that in two steps, with every fade.
-
-### Changed
-
-- The text of `ConnectOptions::fade` says that it counts for both ends of a connection, and what to use for a start
-  without a fade alone: `Node::fade_on_insert` or `Config::fade_first_plan`.
-
-## 0.6.0
+## 0.6.0 (2026-12-24)
 
 A host can run code of its own at the frame a plan takes over, inside the call. Nothing changes for a host that does
 not use it: an application that compiled against 0.5.0 compiles unchanged and renders the same samples.
 
 ### Added
 
+- **`Control::would_cut`** says which connections a publish would cut without a fade: what `PlanInfo::cut_edges` reports
+  afterwards. It happens when an order is turned round in one description, from `a -> b` to `b -> a`. The new text says
+  how to do that in two steps, with every fade.
 - **The adoption callback.** `Audio::process_with` and `Offline::render_with`: `process` and `render` with a closure
   that is called on the same thread when the call adopts a plan. At an adoption at frame `k` of the call, `k = 0`
   included, it runs once:
@@ -37,6 +27,8 @@ not use it: an application that compiled against 0.5.0 compiles unchanged and re
 
 ### Changed
 
+- The text of `ConnectOptions::fade` says that it counts for both ends of a connection, and what to use for a start
+  without a fade alone: `Node::fade_on_insert` or `Config::fade_first_plan`.
 - `Audio::process` is `process_with` with an empty closure, and `Offline::render` is `render_with` with one. Their
   output is unchanged.
 
