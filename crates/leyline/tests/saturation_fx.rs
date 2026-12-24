@@ -61,6 +61,8 @@ enum FxKind {
 #[derive(Clone)]
 struct FxDesc(FxKind);
 
+// A test holds only a few of these, so their size does not matter.
+#[allow(clippy::large_enum_variant)]
 enum FxState {
     Impulse { at: u64 },
     BiquadEq { eq: Biquad },
