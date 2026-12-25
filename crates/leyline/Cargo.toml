@@ -18,7 +18,8 @@ path = "src/lib.rs"
 [dependencies]
 
 [dev-dependencies]
-cantrips = { path = "../../../cantrips-audio-dsp/crates/cantrips" }
+# The tests use its filters and gains as real nodes.
+cantrips = { git = "https://github.com/signalsandsorcery/cantrips-audio-dsp", rev = "830f9dba2d35b37227d879f772989b005041cdf9" }
 
 [target.'cfg(loom)'.dev-dependencies]
 loom = "0.7"
