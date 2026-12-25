@@ -9,7 +9,7 @@ the open-source audio components its apps are built from, and it works on its ow
 
 **Status: [Ready to use](https://signalsandsorcery.com/components/#what-the-status-means).** Version 0.6.0 in this repository, tested automatically on macOS, Windows and Linux, and at work in our [example apps](https://signalsandsorcery.com/examples/), such as the mixer and the patch bay. `leyline` provides the realtime graph, and `leyline-notes` provides note-event helpers.
 
-[Leyline docs](https://signalsandsorcery.com/components/leyline-audio-graph/) · [Grimoire](https://github.com/signalsandsorcery/grimoire-daw-engine) · [Studio](https://github.com/signalsandsorcery/studio) · [All components](https://signalsandsorcery.com/components/) · [For agents](https://signalsandsorcery.com/#for-agents) · [llms.txt](https://signalsandsorcery.com/llms.txt)
+[Leyline docs](https://signalsandsorcery.com/components/leyline-audio-graph/) · [Grimoire](https://github.com/signalsandsorcery/grimoire-daw-engine) · [Lab](https://github.com/signalsandsorcery/studio) · [All components](https://signalsandsorcery.com/components/) · [For agents](https://signalsandsorcery.com/#for-agents) · [llms.txt](https://signalsandsorcery.com/llms.txt)
 
 Version 0.2 introduced event ports and timed delivery and changed the 0.1 interface. The [changelog](CHANGELOG.md)
 records that migration and later changes. The compiler from an edit model to a graph is planned as a separate crate.
@@ -275,7 +275,7 @@ section; names given as arguments run only those mutants.
 
 Signals & Sorcery is a platform for creating and playing interactive music
 ([signalsandsorcery.com](https://signalsandsorcery.com)). An artist writes a song in the desktop app and exports one
-`.sasplay` file, and a listener chooses a path through it in the Minstrel player. The desktop app ships today as Studio
+`.sasplay` file, and a listener chooses a path through it in the Minstrel player. The desktop app ships on the web at [Web Lab](https://signalsandsorceryapi.com/lab/) and on desktop as Lab
 (Lab is its planned name) and exports linear audio. Interactive export and the player are in development.
 
 The apps are built from the open-source components below. Each one is useful on its own, and together they make a
