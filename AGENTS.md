@@ -15,7 +15,6 @@ Read [README.md](README.md) first: it says what exists today and what is planned
 ## Before you push
 
 ```sh
-bash .github/siblings.sh checkout
 cargo fmt --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
@@ -24,7 +23,7 @@ cargo test --workspace --locked --no-fail-fast
 
 These are the commands of [the CI workflow](.github/workflows/ci.yml). `rust-toolchain.toml` pins the Rust version, and `rustup` installs it on first use.
 
-The first command puts the sibling that the tests use at its pinned commit in the folder beside this repository. Do not run it over a sibling checkout that has your own work in it. `cargo fmt` is without `--all` on purpose: `--all` would also format the sibling.
+One clone of this repository is enough: Cargo fetches Cantrips, which the tests use, at the commit named in `crates/leyline/Cargo.toml`.
 
 For the concurrent parts:
 
