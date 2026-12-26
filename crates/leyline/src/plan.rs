@@ -868,7 +868,8 @@ pub(crate) struct Plan<N: Node> {
     pub(crate) inherits: Box<[Inherit]>,
     /// The sources the inheriting replacements list.
     pub(crate) inherit_sources: Box<[InheritSource]>,
-    /// The event regions. Only initialised prefixes are ever read.
+    /// The event regions, zero-prefaulted on the control thread at build time.
+    /// Only initialised prefixes are ever read.
     pub(crate) event_arena: Box<[MaybeUninit<EventIn<N::Event>>]>,
     /// The buffer that is always zero and never written.
     pub(crate) silent_buf: u32,
