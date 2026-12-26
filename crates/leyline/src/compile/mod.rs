@@ -3136,7 +3136,12 @@ impl<N: Node> Book<N> {
             });
         }
         let arena_len = arena.total();
-        let event_arena = Box::<[EventIn<N::Event>]>::new_uninit_slice(arena_len);
+        // Zero-prefault on the control thread before handoff so the RT thread
+        // does not take first-touch page faults when adopting the plan.
+        let event_arena: Box<[core::mem::MaybeUninit<EventIn<N::Event>>]> =
+            core::iter::repeat_with(core::mem::MaybeUninit::zeroed)
+                .take(arena_len)
+                .collect();
         let item_bytes = core::mem::size_of::<EventIn<N::Event>>() as u64;
 
         let mut op_of = vec![NONE; nodes.len()];
@@ -4610,6 +4615,17 @@ mod tests {
         assert_eq!(plan.event_arena.len(), 256 + 1_033 + 265);
         let item = core::mem::size_of::<EventIn<()>>() as u64;
         assert_eq!(plan.info.event_bytes, 1_554 * item);
+        // Verify control-thread zero-prefaulting across the allocated arena.
+        // SAFETY: `event_arena` was allocated with `MaybeUninit::zeroed()`, so
+        // every byte in the slice is initialized to 0 and valid to read as `u8`.
+        let raw_bytes = unsafe {
+            core::slice::from_raw_parts(
+                plan.event_arena.as_ptr().cast::<u8>(),
+                plan.event_arena.len()
+                    * core::mem::size_of::<core::mem::MaybeUninit<EventIn<()>>>(),
+            )
+        };
+        assert!(raw_bytes.iter().all(|&b| b == 0));
         let mut b = book();
         let (plan, _, _) = publish(&mut b, chain(), 0);
         assert!(plan.event_arena.is_empty());
